@@ -424,7 +424,7 @@ screen() { # keys and answers as expect commands
   code=0
   output="$(expect -c "
     set timeout 20
-    set stty_init {rows 30 columns 100}
+    set stty_init {${size:-rows 30 columns 100}}
     spawn -noecho {$cleaner}
     # After spawn, or expect would watch its own input instead of the screen.
     expect_after {
@@ -445,9 +445,13 @@ mkfile -n 60m "$HOME/Models/c.gguf"
 
 screen 'send q'
 check "q leaves the screen" status 0
-check "banner is shown" has "███████╗██║███████║"
+check "short banner is shown in a usual window" has "███████╗██║ ╚═╝ ██║╚██████╗"
 check "version and year are shown" has "v1.0.0  2026"
 check "q deletes nothing" kept "$P/one/target"
+size="rows 30 columns 142" screen 'send q'
+check "full banner is shown on one line in a wide window" has "██║     ██║███████╗██████╔╝█████╗██╔████╔██║███████║██║     ██║   ██║███████╗ █████╗██║     ██║     █████╗  ███████║██╔██╗ ██║█████╗  ██████╔╝"
+size="rows 30 columns 141" screen 'send q'
+check "short banner is shown when the full one does not fit" has "███████╗██║ ╚═╝ ██║╚██████╗"
 screen 'send "\003"'
 check "Ctrl-C leaves the screen" status 0
 burst="$(repeat 50 "$down")"
