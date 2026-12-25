@@ -1,0 +1,23 @@
+#!/usr/bin/env -S sbcl --script
+;;;; Disk cleaner for a developer Mac. Run without arguments for the interactive screen.
+
+(require :sb-posix)
+
+(defpackage :cleaner (:use :cl))
+(in-package :cleaner)
+
+;; *LOAD-TRUENAME* follows symlinks, so the script can be linked into PATH.
+(dolist (name '("english" "russian" "messages" "system" "items" "builds"
+                "containers" "downloads" "platforms"
+                "toolchains" "mac" "categories" "removal" "banner" "screen" "main"))
+  (load (merge-pathnames (format nil "lib/~a.lisp" name) *load-truename*)))
+
+(sb-ext:exit
+ :abort nil
+ :code (handler-case (main (rest sb-ext:*posix-argv*))
+         (user-error (condition)
+           (format *error-output* "~a~%" condition)
+           2)
+         (sb-sys:interactive-interrupt ()
+           (say :interrupted)
+           130)))
